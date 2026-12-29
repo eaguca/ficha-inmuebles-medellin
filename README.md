@@ -1,90 +1,92 @@
 # Ficha automática de mercado y entorno para evaluar inmuebles en Medellín
-Repositorio para el desarrollo de las actividades de la Hackatón del curso Análisis de Datos Básico del programa Estud-IA 2026.
 
-## Situación que buscamos resolver
-Antes de adquirir una propiedad necesitamos entender bien su contexto: cómo se comportan los precios por metro cuadrado de unidades similares según su conservación, qué tan buena es la conexión con el transporte, qué servicios y equipamientos hay cerca y qué regulación urbanística aplica. Esa evidencia hoy está fragmentada entre plataformas inmobiliarias y fuentes geoespaciales oficiales. Además, llega en formatos incompatibles, con repeticiones y vacíos, y no existe una ficha única que integre todo por inmueble.
+Solución al Reto 13 de Venture One SAS en la Hackatón EstudIA 2026. Convierte 117 anuncios dispersos, repetidos y con vacíos en una **ficha de mercado y entorno por inmueble**, validada contra el cálculo manual de la empresa y lista para un tablero en Power BI. El equipo de inversión pasa de armar hojas de cálculo a mano a revisar una ficha estandarizada.
 
-## ¿Por qué conviene atenderlo?
-Reunir esos datos a mano consume tiempo y reduce cuántas oportunidades podemos revisar, sobre todo en un sector con poca transparencia donde las opciones atractivas se pierden pronto. También aumenta el riesgo de dejar cabos sueltos —comparables repetidos o normas urbanísticas no consideradas— y de aplicar criterios cambiantes entre una evaluación y otra, lo que resta rigor y agilidad a la decisión de invertir.
+Equipo: Esteban Agudelo, William Everth Enriquez Diaz, Oscar Dario Nino Briceno, Daniela Polania Lopez y Manuela Arango Henao.
 
-### 1. Contexto empresarial
+[Tablero en PDF](salidas/tablero_venture_one.pdf) · [Presentación del pitch](presentacion/presentacionpitch_venture_one_estudia.pdf) · [Cuaderno principal](ficha_mercado_entorno.ipynb)
 
-#### 1.1. ¿Qué organización es y a qué sector pertenece?
-La organización es Venture One SAS, una empresa de proyectos inmobiliarios de Medellín. Pertenece al sector inmobiliario, específicamente a la inversión en finca raíz. Se dedican a identificar, adquirir y renovar inmuebles para venta o renta, atendiendo a inversionistas privados y compradores finales.
+## El problema
 
-#### 1.2. ¿Qué ocurre hoy y cómo gestiona la situación?
-Hoy en día, la información necesaria para evaluar los inmuebles (precios por m², transporte, equipamientos, norma urbanística) está dispersa en múltiples portales y geoportales, con formatos distintos, duplicados y datos incompletos. Se gestiona de forma manual: buscan comparables uno por uno, consultan MapGIS, toman capturas de pantalla y consolidan todo en hojas de cálculo con formatos que varían en cada análisis.
+Antes de comprar o renovar una propiedad, Venture One necesita precios por m² de comparables, conexión con transporte, equipamientos cercanos y norma urbanística. Esa información vive dispersa en portales y geoportales, con formatos distintos, duplicados y vacíos, y se consolida a mano en hojas de cálculo que cambian en cada análisis. El proceso es lento, difícil de comparar entre analistas y no deja registro de los datos faltantes.
 
-#### 1.3. ¿Por qué necesita resolverla y a quién afecta?
-Necesitan resolverlo porque el proceso manual es lento, limita el número de oportunidades que pueden analizar y genera omisiones (como comparables duplicados o restricciones normativas ignoradas). Además, los criterios varían según la persona, afectando la calidad y velocidad de la decisión. Afecta directamente al equipo de inversión y a la dirección de la empresa, y de forma indirecta a los aliados que esperan respuestas rápidas.
+## Resultados
 
-#### 1.4. ¿Dónde ocurre y con qué frecuencia?
-Ocurre en el proceso de análisis de oportunidades de inversión, específicamente en la etapa previa a la decisión de compra (cuando se reúne y depura la información). La frecuencia es cada vez que entra una nueva oportunidad de inversión.
+- **117 anuncios → 84 únicos → 63 válidos.** Se agruparon 33 duplicados y se marcaron 21 inválidos (20 sin estado y 1 sin área). Cada corrección quedó registrada: 71 problemas documentados en la tabla de calidad.
+- **11 fichas generadas** (JSON y vista de lectura de una página) para 11 inmuebles de prueba: 8 en Medellín y 3 en Itagüí. Suman 85 comparables; 10 fichas tienen confianza media y 1, alta.
+- **3 de 3 validadas** contra el cálculo manual de Venture One con `validacion/validar.py`:
 
+| Inmueble | Estado | Comparables | Mediana $/m² | CV | Confianza | Validación |
+|---|---|---:|---:|---:|---|---|
+| INM-04 | habitable | 9 | $4.375.000 | 23,57 % | media | coincide con el cálculo manual |
+| INM-06 | remodelado | 6 | $6.729.529 | 17,00 % | media | coincide con el cálculo manual |
+| INM-09 | remodelado | 9 | $7.058.824 | 6,39 % | alta | coincide con el cálculo manual |
 
-### 2. El problema que vamos a abordar
+- **Hallazgos que la ficha hace visibles:** INM-04 se ofrece a $2,66 millones/m² frente a una mediana de $4,38 millones/m² en su zona y estado (−39 %); INM-06 se ofrece 35 % por encima de su mediana ($9,11 M frente a $6,73 M/m²). Solo 3 de los 11 inmuebles tienen una estación a 800 m o menos (todas de tranvía); el resto está entre 832 m y 1.994 m de la estación más cercana. Siete de los 11 tienen ubicación aproximada (centro del barrio), por lo que su entorno es orientativo.
 
-#### 2.1. ¿Cuál es el reto y quién vive el problema?
-El reto es lograr consolidar de manera ágil y estandarizada la información de mercado y entorno de cada inmueble en una sola vista, superando la dispersión y desorganización de los datos actuales. Quienes viven el problema son principalmente el equipo de inversión de Venture One.
+## Cómo funciona
 
-#### 2.2. ¿Qué sabemos con evidencia y qué suponemos?
-##### 2.2.1. Con evidencia 
-Sabemos que los datos actuales tienen duplicados, formatos distintos y datos incompletos. Sabemos que existen recursos disponibles (bases de datos en CSV con errores, capas geográficas en GeoJSON) y que el proceso manual actual es ineficiente, lento y propenso a errores.
-##### 2.2.2. Suponemos
-Que el uso de herramientas de análisis de datos y la limpieza y cruce de datos permitirán reducir drásticamente los tiempos de análisis, eliminar los errores humanos y mejorar la transparencia en la toma de decisiones.
+1. **Captura** — plantilla `plantilla/captura_inmuebles.xlsx` con listas desplegables, validaciones, detección de duplicados en rojo y matrícula inmobiliaria como llave propuesta.
+2. **Limpieza y cálculo** — `ficha_mercado_entorno.ipynb` lee las reglas de `config/parametros.yaml` (radio, estados, tolerancias, confianza); no hay números fijos en el código. Genera las fichas y registra cada problema en la tabla de calidad.
+3. **Validación** — `validacion/validar.py` compara las fichas de INM-04, INM-06 e INM-09 con `validacion/esperado.json`, calculado a mano.
+4. **Decisión** — `tablero_venture_one.pbix` (y su exportación en PDF) con cinco páginas: Resumen, Ficha, Mercado, Entorno y Calidad.
 
-#### 2.3. ¿Qué preguntas siguen sin resolver?
-Cómo cruzar y deduplicar la información de portales y mapas, qué hacer con los datos faltantes, y cómo estandarizar los formatos para que el análisis no dependa de la persona que lo realice.
+Reglas principales:
 
-#### 2.4. ¿Qué resultado necesita el usuario?
-El usuario necesita una ficha automática de mercado y entorno por cada inmueble: una vista consolidada que integre los precios de comparables (limpios y sin duplicados), datos del entorno (transporte, equipamientos, POT) y que deje registro de los datos faltantes. En resumen, necesitan una herramienta que garantice una decisión de inversión rápida, estandarizada y basada en datos confiables.
+| Paso | Regla |
+|---|---|
+| Estados | Se normalizan 13 variantes de texto a 3 estados: remodelado, habitable y por remodelar; lo que no se reconoce queda sin_clasificar |
+| Duplicados | Mismo id_anuncio o misma combinación zona + área + precio; se conserva la primera aparición y se guardan los orígenes agrupados |
+| Inválidos | Sin área, sin precio, precio/m² fuera de $1 a $20 millones o estado sin clasificar; no se borran, se explican |
+| Comparables | Misma zona y estado, área ±30 % y distinto del propio inmueble |
+| Confianza | Alta: n ≥ 5 y CV ≤ 15 %. Media: n ≥ 3 y CV ≤ 25 %. Si no, baja |
+| Entorno | Distancia haversine; estaciones de metro, tranvía y metrocable y equipamientos a 800 m o menos |
+| Norma | POT solo en Medellín; si falta la capa queda pendiente_capa y fuera de Medellín, no_disponible |
 
+## Estructura del repositorio
 
-### 3. La pregunta que orientará las ideas
-¿Cómo podríamos ayudar al equipo de inversión de Venture One a generar un tablero que consolide los datos de mercado y entorno, para agilizar y estandarizar sus decisiones de compra de inmuebles?
+| Ruta | Contenido |
+|---|---|
+| `config/parametros.yaml` | Reglas editables: radio, estados, deduplicación, confianza y categorías del entorno |
+| `ficha_mercado_entorno.ipynb` | Cuaderno principal: limpia, calcula, valida y exporta el modelo para Power BI |
+| `datos/originales/` | Anuncios, inmuebles de prueba y capas geográficas (OSM); no se modifican |
+| `datos/limpios/powerbi/` | `modelo_powerbi.xlsx` y CSV de las tablas del tablero |
+| `salidas/fichas/` | 11 fichas JSON y 11 vistas de lectura `.txt` |
+| `salidas/tablero_venture_one.pdf` | Tablero exportado a PDF |
+| `tablero_venture_one.pbix` | Tablero en Power BI Desktop |
+| `validacion/` | Cálculo manual de 3 inmuebles, valores esperados y `validar.py` |
+| `docs/` | Diccionario de datos y plantilla oficial de la ficha |
+| `ejemplos/ficha_ejemplo.json` | Ejemplo completo del formato de salida |
+| `plantilla/captura_inmuebles.xlsx` | Propuesta de plantilla de captura con validaciones |
+| `presentacion/` | Presentación del pitch en PDF |
+| [`GUIA.md`](GUIA.md) | Guía de ejecución y montaje del tablero paso a paso |
+| `requirements.txt` | Dependencias de Python |
 
-### 4. Ideación
-Usando la método SCAMPER para la ideación de una solución a nuestro problema, tenemos lo siguiente:
+## Cómo reproducirlo
 
-#### S - Sustituir 
-¿Qué cambiaríamos?
-- Cambiar el trabajo manual: En vez de buscar casa por casa en internet y tomar capturas de pantalla, podemos usar un código en Python (en Google Colab) que lea el archivo CSV y lo junte con los mapas.
-- Cambiar la diversificación por la estandarización: En lugar de que cada persona decida si la casa es buena a su manera, podemos crear una fórmula que puntúe cada inmueble para saber si es buena inversión.
-- Cambiar el Excel por un tablero: Dejar de usar hojas de cálculo y crear un dashboard que muestre todo de forma ordenada.
+1. Instala las dependencias: `pip install -r requirements.txt`.
+2. Abre `ficha_mercado_entorno.ipynb` y ejecuta todas las celdas en orden. El cuaderno lee `config/parametros.yaml`, genera las fichas en `salidas/fichas/` y exporta el modelo a `datos/limpios/powerbi/`.
+3. Verifica la validación: `python validacion/validar.py salidas/fichas` (debe marcar INM-04, INM-06 e INM-09 como coincidentes).
+4. Para el tablero, sigue la sección 4 de [`GUIA.md`](GUIA.md): carga `datos/limpios/powerbi/modelo_powerbi.xlsx`, crea las relaciones, columnas y medidas y publica `tablero_venture_one.pbix`.
 
-#### C - Combinar 
-¿Qué uniríamos?
-- Juntar los precios con los mapas: Poner en una sola pantalla los datos de las casas (precio, área, habitaciones) junto con los mapas de Medellín (estaciones de metro, parques, normas del POT). 
-- Juntar precios para comparar: Usar el archivo extra de otras plataformas para comparar si el precio de la casa que estamos viendo es caro o barato frente al resto del mercado.
+Si cambias una regla en `config/parametros.yaml`, vuelve a ejecutar el cuaderno. Ten en cuenta que el cálculo manual se hizo con la versión 1.0 de los parámetros.
 
-#### A - Adaptar 
-¿Qué adaptaríamos de otros lados?
-- Copiar la idea de las estrellas: Como cuando calificas un restaurante o un celular, podemos ponerle estrellas o un semáforo a cada casa según qué tan buena sea para invertir.
-- Copiar la idea de Google Maps: Hacer un mapa interactivo donde puedas hacer clic en una ubicación y automáticamente se abra una ventanita con toda su información y si tiene problemas con las normas.
-- Copiar la idea de un "chequeo médico": Hacer una ficha donde le digamos al inversionista qué datos le faltan a esa casa y qué riesgos tiene.
+## Límites
 
-#### M - Modificar 
-¿Qué le modificaríamos?
-- Clasificar la información en Base de Datos para una búsqueda de inmuebles más eficiente y segura 
-- Realizar una actualización con  precios reales del inmueble, de acuerdo a lo que demanda el mercado.
+- **Capa del POT:** no se recibió. Las fichas de Medellín quedan en `pendiente_capa` y las de Itagüí en `no_disponible`. Cuando llegue `pot_tratamientos.geojson`, basta con copiarla en `datos/originales/geo/` y volver a ejecutar.
+- **Fechas de publicación:** la columna `fecha` está vacía en los 117 anuncios; no se puede medir antigüedad ni liquidez.
+- **Precios de cierre:** todos los precios son de pedido (`pedido`), no de cierre; la referencia es de oferta, no de venta.
+- **Ubicación:** 7 de los 11 inmuebles tienen coordenada aproximada (centro del barrio); su bloque de entorno se marca como aproximado.
+- **Entorno:** los equipamientos y estaciones vienen de OpenStreetMap (foto del 2026-11-13); Metroplús no se cuenta porque OSM solo tiene 1 estación mapeada y pueden faltar sitios.
+- **Alcance de la ficha:** es información de mercado y entorno, no una recomendación de compra. La decisión queda en el equipo de inversión.
+- **Captura:** la plantilla propuesta y el cuaderno todavía no están conectados.
 
-#### P - Proponer otros usos 
-¿A quién más le sirve? 
-- Para los aliados: Darles una versión sencilla para que ellos mismos revisen si la casa que nos quieren vender cumple con lo básico antes de enviárnosla.
-- Para los compradores: Usar la información del mapa (como la cercanía al metro) como un folleto para convencer a los clientes de comprar la casa ya renovada.
-- Para los jefes: Usar el tablero como un reporte para mostrar cuántas oportunidades analizamos a la semana y cuántas descartamos.
+## Datos y créditos
 
-#### E - Eliminar 
-¿Qué quitaríamos?
-- Quitar los duplicados: Hacer que el código detecte y borre automáticamente las casas que están repetidas en diferentes anuncios.
-- Quitar el copiar y pegar: Dejar de buscar a mano en los portales y usar solo los archivos base que nos dieron para trabajar más rápido.
-- Quitar las minucias: En el tablero, quitar toda la información aburrida del anuncio y dejar solo lo importante (precio, área, si se puede construir, cercanía al transporte).
+- Datos de anuncios e inmuebles: Venture One SAS (muestra de 117 anuncios de tres zonas de Medellín e Itagüí, sin datos personales).
+- Capas geográficas: OpenStreetMap, ODbL; POT del Distrito de Medellín (pendiente).
+- Reto 13 · Venture One SAS · Hackatón EstudIA 2026.
 
-#### R - Reorganizar 
-¿Qué cambiaríamos de orden?
-- Cambiar el orden de los pasos: En vez de buscar, luego pegar en Excel y luego analizar, el nuevo orden sería: 1. Subir los datos, 2. El código los limpia y les pone nota, 3. El tablero nos muestra solo los que sirven.
-- Organizar por problemas: En vez de ver el tablero como una lista interminable de casas, separarlo por pestañas: "Casas con datos incompletos", "Casas con problemas de normas", y "Mejores oportunidades". Así es más fácil saber qué revisar primero.
+---
 
-
-### 5. La propuesta de MVP
-**FALTANTE**
+Equipo del Reto 13 · Hackatón EstudIA 2026
