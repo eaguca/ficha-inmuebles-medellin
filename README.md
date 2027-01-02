@@ -1,6 +1,6 @@
 # Ficha automática de mercado y entorno para evaluar inmuebles en Medellín
 
-Solución al Reto 13 de Venture One SAS en la Hackatón EstudIA 2026. Convierte 117 anuncios dispersos, repetidos y con vacíos en una **ficha de mercado y entorno por inmueble**, validada contra el cálculo manual de la empresa y lista para un tablero en Power BI. El equipo de inversión pasa de armar hojas de cálculo a mano a revisar una ficha estandarizada.
+Solución al Reto 13 de Venture One SAS en la Hackatón EstudIA 2026. Convierte 117 anuncios dispersos, repetidos y con vacíos en una **ficha de mercado y entorno por inmueble**, validada contra el cálculo manual de la empresa y lista para un tablero en Power BI. El equipo de inversión revisa una ficha estandarizada en lugar de consolidar hojas de cálculo a mano.
 
 Equipo: Esteban Agudelo, William Everth Enriquez Diaz, Oscar Dario Nino Briceno, Daniela Polania Lopez y Manuela Arango Henao.
 
@@ -22,7 +22,7 @@ Antes de comprar o renovar una propiedad, Venture One necesita precios por m² d
 | INM-06 | remodelado | 6 | $6.729.529 | 17,00 % | media | coincide con el cálculo manual |
 | INM-09 | remodelado | 9 | $7.058.824 | 6,39 % | alta | coincide con el cálculo manual |
 
-- **Hallazgos que la ficha hace visibles:** INM-04 se ofrece a $2,66 millones/m² frente a una mediana de $4,38 millones/m² en su zona y estado (−39 %); INM-06 se ofrece 35 % por encima de su mediana ($9,11 M frente a $6,73 M/m²). Solo 3 de los 11 inmuebles tienen una estación a 800 m o menos (todas de tranvía); el resto está entre 832 m y 1.994 m de la estación más cercana. Siete de los 11 tienen ubicación aproximada (centro del barrio), por lo que su entorno es orientativo.
+- **Hallazgos:** INM-04 se ofrece a $2,66 millones/m² frente a una mediana de $4,38 millones/m² en su zona y estado (−39 %); INM-06 se ofrece 35 % por encima de su mediana ($9,11 M frente a $6,73 M/m²). Solo 3 de los 11 inmuebles tienen una estación a 800 m o menos (todas de tranvía); el resto está entre 832 m y 1.994 m de la estación más cercana. Siete de los 11 tienen ubicación aproximada (centro del barrio), por lo que su entorno es orientativo.
 
 ## Cómo funciona
 
