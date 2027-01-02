@@ -1,6 +1,6 @@
 # Ficha automática de mercado y entorno para evaluar inmuebles en Medellín
 
-Solución al Reto 13 de Venture One SAS en la Hackatón EstudIA 2026. Convierte 117 anuncios dispersos, repetidos y con vacíos en una **ficha de mercado y entorno por inmueble**, validada contra el cálculo manual de la empresa y lista para un tablero en Power BI. El equipo de inversión revisa una ficha estandarizada en lugar de consolidar hojas de cálculo a mano.
+Solución al Reto 13 de Venture One SAS en la Hackatón EstudIA 2026. Convierte 117 anuncios dispersos, repetidos y con vacíos en una **ficha de mercado y entorno por inmueble**, validada contra el cálculo manual de la empresa y lista para un tablero en Power BI. El equipo de inversión pasa de armar hojas de cálculo a mano a revisar una ficha estandarizada.
 
 Equipo: Esteban Agudelo, William Everth Enriquez Diaz, Oscar Dario Nino Briceno, Daniela Polania Lopez y Manuela Arango Henao.
 
